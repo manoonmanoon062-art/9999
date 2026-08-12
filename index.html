@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نظام الحضور والانصراف</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0f0f1f, #1a1a2e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 40px;
+            padding: 40px 35px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            font-weight: 300;
+            letter-spacing: 1px;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 16px 20px;
+            border-radius: 60px;
+            border: none;
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+            font-size: 16px;
+            outline: 2px solid transparent;
+            transition: 0.3s;
+            min-width: 180px;
+        }
+
+        .input-group input::placeholder {
+            color: #888;
+        }
+
+        .input-group input:focus {
+            outline: 2px solid #6c5ce7;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .btn {
+            padding: 16px 25px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.25s;
+            letter-spacing: 0.3px;
+            flex: 1;
+            min-width: 110px;
+        }
+
+        .btn-primary {
+            background: #6c5ce7;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            background: #7d6ff0;
+        }
+
+        .btn-danger {
+            background: #e74c6f;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(231, 76, 111, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: scale(1.02);
+            background: #f05a7a;
+        }
+
+        .btn-send {
+            background: #00b894;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(0, 184, 148, 0.35);
+        }
+
+        .btn-send:hover {
+            background: #00d2a0;
+            transform: scale(1.02);
+        }
+
+        .btn-admin {
+            background: #f39c12;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-admin:hover {
+            transform: scale(1.02);
+            background: #f1c40f;
+        }
+
+        .btn-telegram {
+            background: #0088cc;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(0, 136, 204, 0.35);
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-telegram:hover {
+            background: #0099e6;
+            transform: scale(1.01);
+        }
+
+        .btn-excel {
+            background: #1e7e34;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(30, 126, 52, 0.3);
+        }
+
+        .btn-excel:hover {
+            transform: scale(1.02);
+            background: #28a745;
+        }
+
+        .btn-success {
+            background: #fdcb6e;
+            color: #1a1a2e;
+            box-shadow: 0 8px 20px rgba(253, 203, 110, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: scale(1.02);
+            background: #f9ca24;
+        }
+
+        .btn-logout {
+            background: #e74c6f;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(231, 76, 111, 0.3);
+            padding: 8px 20px;
+            font-size: 13px;
+            flex: 0;
+        }
+
+        .btn-logout:hover {
+            transform: scale(1.02);
+            background: #f05a7a;
+        }
+
+        .btn-qr {
+            background: #e17055;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(225, 112, 85, 0.3);
+        }
+
+        .btn-qr:hover {
+            transform: scale(1.02);
+            background: #d63031;
+        }
+
+        .employee-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .admin-panel {
+            display: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .admin-header h4 {
+            color: #f39c12;
+            font-weight: 300;
+            font-size: 16px;
+        }
+
+        .admin-badge {
+            background: #f39c12;
+            color: #1a1a2e;
+            padding: 3px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .report-box {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 320px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .report-box h3 {
+            color: #ddd;
+            font-weight: 300;
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .report-box h3 span {
+            background: #6c5ce7;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            color: #fff;
+        }
+
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            margin-bottom: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 40px;
+            color: #e0e0e0;
+            border-right: 3px solid transparent;
+            transition: 0.2s;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .user-item.present {
+            border-right-color: #00b894;
+        }
+
+        .user-item.left {
+            border-right-color: #e74c6f;
+        }
+
+        .user-item .name {
+            font-weight: 500;
+        }
+
+        .user-item .status {
+            font-size: 13px;
+            padding: 3px 14px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .status.present {
+            color: #00b894;
+        }
+
+        .status.left {
+            color: #e74c6f;
+        }
+
+        .status-message {
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin: 10px 0;
+            display: none;
+            font-weight: 500;
+        }
+
+        .status-message.success {
+            display: block;
+            background: rgba(0, 184, 148, 0.2);
+            border: 1px solid #00b894;
+            color: #00b894;
+        }
+
+        .status-message.error {
+            display: block;
+            background: rgba(231, 76, 111, 0.2);
+            border: 1px solid #e74c6f;
+            color: #e74c6f;
+        }
+
+        .status-message.info {
+            display: block;
+            background: rgba(108, 92, 231, 0.2);
+            border: 1px solid #6c5ce7;
+            color: #6c5ce7;
+        }
+
+        .sending-indicator {
+            display: none;
+            color: #fdcb6e;
+            font-size: 13px;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .sending-indicator.active {
+            display: block;
+        }
+
+        .footer-note {
+            color: #666;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .report-box::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .report-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .report-box::-webkit-scrollbar-thumb {
+            background: #6c5ce7;
+            border-radius: 10px;
+        }
+
+        /* نافذة تسجيل دخول المشرف */
+        .admin-login-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .admin-login-overlay.active {
+            display: flex;
+        }
+
+        .admin-login-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 30px;
+            padding: 40px 35px;
+            max-width: 400px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .admin-login-box h2 {
+            color: #fff;
+            font-weight: 300;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .admin-login-box p {
+            color: #aaa;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .admin-login-box input {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 60px;
+            border: none;
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+            font-size: 16px;
+            outline: 2px solid transparent;
+            transition: 0.3s;
+            margin-bottom: 15px;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        .admin-login-box input:focus {
+            outline: 2px solid #f39c12;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .admin-login-box .btn {
+            width: 100%;
+        }
+
+        .admin-login-box .error-msg {
+            color: #e74c6f;
+            text-align: center;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .admin-login-box .error-msg.show {
+            display: block;
+        }
+
+        /* نافذة QR Code */
+        .qr-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .qr-overlay.active {
+            display: flex;
+        }
+
+        .qr-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 30px;
+            padding: 40px 35px;
+            max-width: 420px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .qr-box h2 {
+            color: #fff;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .qr-box p {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .qr-box #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 20px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .qr-box #qrcode img {
+            display: block;
+        }
+
+        .qr-box .btn-close-qr {
+            background: #e74c6f;
+            color: #fff;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 15px;
+        }
+
+        .qr-box .btn-close-qr:hover {
+            transform: scale(1.02);
+            background: #f05a7a;
+        }
+
+        .qr-box .qr-url {
+            color: #888;
+            font-size: 12px;
+            word-break: break-all;
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px 18px;
+            }
+            .btn {
+                font-size: 13px;
+                padding: 14px 16px;
+                min-width: 80px;
+            }
+            .input-group input {
+                font-size: 14px;
+                padding: 14px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- نافذة تسجيل دخول المشرف -->
+    <div class="admin-login-overlay" id="adminLoginOverlay">
+        <div class="admin-login-box">
+            <h2>🔐 دخول المشرف</h2>
+            <p>أدخل كلمة السر للوصول إلى لوحة التحكم</p>
+            <input type="password" id="adminPassword" placeholder="••••••••" maxlength="20" />
+            <button class="btn btn-admin" id="adminLoginBtn">دخول</button>
+            <div class="error-msg" id="loginError">⚠️ كلمة السر غير صحيحة</div>
+        </div>
+    </div>
+
+    <!-- نافذة QR Code -->
+    <div class="qr-overlay" id="qrOverlay">
+        <div class="qr-box">
+            <h2>📱 QR Code</h2>
+            <p>امسح الكود ضوئياً لفتح الموقع</p>
+            <div id="qrcode"></div>
+            <div class="qr-url" id="qrUrlText"></div>
+            <button class="btn-close-qr" id="closeQrBtn">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- الواجهة الرئيسية -->
+    <div class="container">
+        <h1>📋 الحضور والانصراف</h1>
+        <div class="sub">سجل حضورك وانصرافك بضغطة زر</div>
+
+        <div id="statusMessage" class="status-message"></div>
+        <div id="sendingIndicator" class="sending-indicator">📤 جاري الإرسال إلى تلجرام...</div>
+
+        <!-- حقل اسم المستخدم -->
+        <div class="input-group">
+            <input type="text" id="userName" placeholder="👤 اكتب اسم المستخدم..." />
+            <button class="btn btn-primary" id="checkInBtn">✅ تسجيل دخول</button>
+        </div>
+
+        <!-- أزرار الموظف -->
+        <div class="employee-actions">
+            <button class="btn btn-danger" id="checkOutBtn">🚪 انصراف</button>
+            <button class="btn btn-send" id="sendEmployeeBtn">📤 إرسال</button>
+            <button class="btn btn-qr" id="qrBtn">📱 QR</button>
+            <button class="btn btn-admin" id="adminToggleBtn" style="flex:0.5; min-width:60px;">👑</button>
+        </div>
+
+        <!-- لوحة المشرف -->
+        <div class="admin-panel" id="adminPanel">
+            <div class="admin-header">
+                <h4>🛡️ لوحة تحكم المشرف</h4>
+                <span class="admin-badge">مشرف</span>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+                <button class="btn btn-excel" id="exportExcelBtn">📊 تصدير Excel</button>
+                <button class="btn btn-success" id="clearAllBtn">🗑️ مسح الكل</button>
+                <button class="btn btn-logout" id="adminLogoutBtn">🚪 خروج</button>
+            </div>
+
+            <button class="btn btn-telegram" id="sendReportBtn">📤 إرسال التقرير الكامل</button>
+
+            <div class="report-box" id="reportBox">
+                <h3>
+                    <span>📌 الحضور اليوم</span>
+                    <span id="countBadge">0</span>
+                </h3>
+                <div id="usersList">
+                    <div style="color:#555; text-align:center; padding:20px 0; font-size:14px;">لا يوجد حضور حتى الآن</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            يتم حفظ البيانات في المتصفح تلقائياً
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // ✅ إعدادات بوت التلجرام الجديد
+        // ============================================================
+        const BOT_TOKEN = '8852392759:AAEcQgYMRZEpEr_zDJCb5Zs700SHQBaMCB8';
+        const CHAT_ID = '1053037943';
+
+        // ============================================================
+        // كلمة سر المشرف
+        // ============================================================
+        const ADMIN_PASSWORD = 'admin123';
+
+        // ============================================================
+        // إدارة البيانات
+        // ============================================================
+        const STORAGE_KEY = 'attendance_log';
+        let isAdmin = false;
+
+        function showStatus(message, type = 'info') {
+            const el = document.getElementById('statusMessage');
+            el.textContent = message;
+            el.className = 'status-message ' + type;
+            setTimeout(() => {
+                el.className = 'status-message';
+            }, 5000);
+        }
+
+        function showSending(show) {
+            const el = document.getElementById('sendingIndicator');
+            if (show) {
+                el.classList.add('active');
+            } else {
+                el.classList.remove('active');
+            }
+        }
+
+        function getUsers() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                try {
+                    return JSON.parse(data);
+                } catch (e) {
+                    return [];
+                }
+            }
+            return [];
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+            if (isAdmin) renderList();
+        }
+
+        // ============================================================
+        // ✅ دالة إرسال رسالة إلى تيليجرام (الأساسية)
+        // ============================================================
+        async function sendToTelegram(message) {
+            showSending(true);
+
+            try {
+                const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+                const payload = {
+                    chat_id: CHAT_ID,
+                    text: message,
+                    parse_mode: 'Markdown'
+                };
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                showSending(false);
+
+                if (result.ok) {
+                    return true;
+                } else {
+                    console.error('خطأ من التيليجرام:', result);
+                    return false;
+                }
+            } catch (error) {
+                showSending(false);
+                console.error('خطأ في الاتصال:', error);
+                return false;
+            }
+        }
+
+        // ============================================================
+        // ✅ دوال تسجيل الدخول والانصراف مع إرسال إشعارات فورية
+        // ============================================================
+        function addUser(name) {
+            const users = getUsers();
+            const exists = users.some(u => u.name.toLowerCase() === name.trim().toLowerCase());
+            if (exists) {
+                showStatus(`⚠️ المستخدم "${name}" مسجل مسبقاً.`, 'error');
+                return false;
+            }
+            const now = new Date().toLocaleString('ar-EG');
+            users.push({
+                name: name.trim(),
+                checkIn: now,
+                checkOut: null,
+                status: 'حاضر'
+            });
+            saveUsers(users);
+            showStatus(`✅ تم تسجيل حضور "${name}" بنجاح`, 'success');
+
+            // ✅ إرسال إشعار فوري لتليجرام
+            sendToTelegram(`✅ *تسجيل دخول جديد*\n\n👤 *الاسم:* ${name}\n⏰ *الوقت:* ${now}\n📌 *الحالة:* حضور`);
+
+            return true;
+        }
+
+        function checkOutUser(name) {
+            const users = getUsers();
+            const found = users.find(u => u.name.toLowerCase() === name.trim().toLowerCase() && u.status === 'حاضر');
+            if (!found) {
+                showStatus(`⚠️ لا يوجد حضور نشط للمستخدم "${name}"`, 'error');
+                return false;
+            }
+            const now = new Date().toLocaleString('ar-EG');
+            const checkInTime = found.checkIn;
+            found.checkOut = now;
+            found.status = 'منصرف';
+            saveUsers(users);
+            showStatus(`✅ تم تسجيل انصراف "${name}" بنجاح`, 'success');
+
+            // ✅ إرسال إشعار فوري لتليجرام
+            sendToTelegram(`🚪 *تسجيل انصراف جديد*\n\n👤 *الاسم:* ${name}\n⏰ *وقت الدخول:* ${checkInTime}\n⏰ *وقت الانصراف:* ${now}\n📌 *الحالة:* منصرف`);
+
+            return true;
+        }
+
+        function clearAll() {
+            if (confirm('⚠️ هل أنت متأكد من مسح جميع بيانات الحضور؟')) {
+                localStorage.removeItem(STORAGE_KEY);
+                if (isAdmin) renderList();
+                showStatus('🗑️ تم مسح جميع البيانات', 'info');
+            }
+        }
+
+        // ============================================================
+        // ✅ زر إرسال الموظف - يرسل تقريراً إلى تيليجرام
+        // ============================================================
+        async function sendEmployeeReport() {
+            const nameInput = document.getElementById('userName');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                showStatus('⚠️ يرجى كتابة اسم المستخدم.', 'error');
+                return;
+            }
+
+            const users = getUsers();
+            const found = users.find(u => u.name.toLowerCase() === name.toLowerCase());
+
+            if (!found) {
+                showStatus(`⚠️ لا يوجد بيانات للمستخدم "${name}"`, 'error');
+                return;
+            }
+
+            // بناء رسالة التقرير
+            let message = `📋 *تقرير حضور الموظف*\n\n`;
+            message += `👤 *الاسم:* ${found.name}\n`;
+            message += `📌 *الحالة:* ${found.status === 'حاضر' ? '✅ حاضر' : '🚪 منصرف'}\n`;
+            message += `⏰ *وقت الدخول:* ${found.checkIn}\n`;
+
+            if (found.checkOut) {
+                message += `⏰ *وقت الخروج:* ${found.checkOut}\n`;
+            }
+
+            message += `\n📅 *التاريخ:* ${new Date().toLocaleDateString('ar-EG')}`;
+
+            // ✅ إرسال التقرير إلى تيليجرام
+            const success = await sendToTelegram(message);
+
+            if (success) {
+                showStatus(`📤 تم إرسال تقرير "${found.name}" إلى تلجرام`, 'success');
+                nameInput.value = '';
+            } else {
+                showStatus('❌ فشل إرسال التقرير إلى تلجرام', 'error');
+            }
+        }
+
+        // ============================================================
+        // عرض القائمة (للمشرف فقط)
+        // ============================================================
+        function renderList() {
+            const users = getUsers();
+            const listEl = document.getElementById('usersList');
+            const badge = document.getElementById('countBadge');
+
+            badge.textContent = users.length;
+
+            if (users.length === 0) {
+                listEl.innerHTML =
+                    `<div style="color:#555; text-align:center; padding:20px 0; font-size:14px;">لا يوجد حضور حتى الآن</div>`;
+                return;
+            }
+
+            let html = '';
+            users.forEach(u => {
+                const statusClass = u.status === 'حاضر' ? 'present' : 'left';
+                const statusText = u.status === 'حاضر' ? '✅ حاضر' : '🚪 منصرف';
+                const timeInfo = u.status === 'حاضر' ?
+                    `⏰ ${u.checkIn}` :
+                    `⏰ ${u.checkIn} → ${u.checkOut || ''}`;
+                html += `
+                            <div class="user-item ${statusClass}">
+                                <span class="name">👤 ${u.name}</span>
+                                <span style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; color:#aaa;">
+                                    ${timeInfo}
+                                    <span class="status ${statusClass}">${statusText}</span>
+                                </span>
+                            </div>
+                        `;
+            });
+            listEl.innerHTML = html;
+        }
+
+        // ============================================================
+        // تصدير إلى Excel
+        // ============================================================
+        function exportToExcel() {
+            const users = getUsers();
+            if (users.length === 0) {
+                showStatus('⚠️ لا يوجد بيانات لتصديرها.', 'error');
+                return;
+            }
+
+            let tableHtml = `
+                        <html xmlns:o="urn:schemas-microsoft-com:office:office" 
+                              xmlns:x="urn:schemas-microsoft-com:office:excel" 
+                              xmlns="http://www.w3.org/TR/REC-html40">
+                        <head>
+                            <meta charset="UTF-8">
+                            <!--[if gte mso 9]>
+                            <xml>
+                                <x:ExcelWorkbook>
+                                    <x:ExcelWorksheets>
+                                        <x:ExcelWorksheet>
+                                            <x:Name>الحضور</x:Name>
+                                            <x:WorksheetOptions>
+                                                <x:DisplayGridlines/>
+                                            </x:WorksheetOptions>
+                                        </x:ExcelWorksheet>
+                                    </x:ExcelWorksheets>
+                                </x:ExcelWorkbook>
+                            </xml>
+                            <![endif]-->
+                            <style>
+                                th { background: #6c5ce7; color: #fff; font-weight: bold; padding: 10px; }
+                                td { padding: 8px 12px; border: 1px solid #ddd; }
+                                table { border-collapse: collapse; width: 100%; font-family: Arial; }
+                            </style>
+                        </head>
+                        <body>
+                            <h2>📋 تقرير الحضور والانصراف</h2>
+                            <p>التاريخ: ${new Date().toLocaleDateString('ar-EG')}</p>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>اسم المستخدم</th>
+                                        <th>وقت الدخول</th>
+                                        <th>وقت الخروج</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+
+            users.forEach((u, i) => {
+                const status = u.status === 'حاضر' ? 'حاضر' : 'منصرف';
+                tableHtml += `
+                                    <tr>
+                                        <td>${i + 1}</td>
+                                        <td>${u.name}</td>
+                                        <td>${u.checkIn}</td>
+                                        <td>${u.checkOut || 'لم يخرج بعد'}</td>
+                                        <td>${status}</td>
+                                    </tr>
+                                `;
+            });
+
+            tableHtml += `
+                                </tbody>
+                            </table>
+                            <br/>
+                            <p><strong>الإجمالي:</strong> ${users.length} مستخدم</p>
+                            <p><strong>الحاضرون:</strong> ${users.filter(u => u.status === 'حاضر').length}</p>
+                            <p><strong>المنصرفون:</strong> ${users.filter(u => u.status === 'منصرف').length}</p>
+                        </body>
+                        </html>
+                    `;
+
+            const blob = new Blob([tableHtml], {
+                type: 'application/vnd.ms-excel;charset=utf-8'
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download =
+                `تقرير_الحضور_${new Date().toLocaleDateString('ar-EG').replace(/\//g, '-')}.xls`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showStatus('📊 تم تصدير البيانات إلى Excel بنجاح!', 'success');
+        }
+
+        // ============================================================
+        // إرسال التقرير الكامل (للمشرف)
+        // ============================================================
+        async function sendReportToTelegram() {
+            const users = getUsers();
+            if (users.length === 0) {
+                showStatus('⚠️ لا يوجد بيانات لإرسالها.', 'error');
+                return;
+            }
+
+            showStatus('📤 جاري إرسال التقرير...', 'info');
+
+            let message = '📋 *تقرير الحضور والانصراف*\n';
+            message += `📅 ${new Date().toLocaleDateString('ar-EG')}\n`;
+            message += `━━━━━━━━━━━━━━━━\n\n`;
+
+            const present = users.filter(u => u.status === 'حاضر');
+            const left = users.filter(u => u.status === 'منصرف');
+
+            if (present.length > 0) {
+                message += `✅ *الحاضرون (${present.length})*:\n`;
+                present.forEach((u, i) => {
+                    message += `${i+1}. ${u.name} — دخل: ${u.checkIn}\n`;
+                });
+            } else {
+                message += `✅ لا يوجد حاضرون.\n`;
+            }
+
+            message += `\n`;
+
+            if (left.length > 0) {
+                message += `🚪 *المنصرفون (${left.length})*:\n`;
+                left.forEach((u, i) => {
+                    message += `${i+1}. ${u.name} — دخل: ${u.checkIn} | خرج: ${u.checkOut || 'غير محدد'}\n`;
+                });
+            } else {
+                message += `🚪 لا يوجد منصرفون.\n`;
+            }
+
+            message += `\n━━━━━━━━━━━━━━━━\n`;
+            message += `📊 *الإجمالي:* ${users.length} مستخدم`;
+
+            const success = await sendToTelegram(message);
+
+            if (success) {
+                showStatus('✅ تم إرسال التقرير إلى تلجرام بنجاح!', 'success');
+            } else {
+                showStatus('❌ فشل إرسال التقرير إلى تلجرام', 'error');
+            }
+        }
+
+        // ============================================================
+        // إدارة تسجيل دخول المشرف
+        // ============================================================
+        function showAdminPanel(show) {
+            const panel = document.getElementById('adminPanel');
+            const overlay = document.getElementById('adminLoginOverlay');
+            if (show) {
+                panel.classList.add('active');
+                overlay.classList.remove('active');
+                isAdmin = true;
+                renderList();
+                showStatus('👑 مرحباً مشرف! يمكنك الآن مشاهدة التقارير.', 'success');
+            } else {
+                panel.classList.remove('active');
+                isAdmin = false;
+            }
+        }
+
+        function openAdminLogin() {
+            document.getElementById('adminLoginOverlay').classList.add('active');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('loginError').classList.remove('show');
+            document.getElementById('adminPassword').focus();
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('adminLoginOverlay').classList.remove('active');
+        }
+
+        function attemptAdminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === ADMIN_PASSWORD) {
+                closeAdminLogin();
+                showAdminPanel(true);
+            } else {
+                document.getElementById('loginError').classList.add('show');
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('adminPassword').focus();
+            }
+        }
+
+        function adminLogout() {
+            if (confirm('⚠️ هل تريد تسجيل الخروج من لوحة المشرف؟')) {
+                showAdminPanel(false);
+                showStatus('👋 تم تسجيل الخروج من لوحة المشرف', 'info');
+            }
+        }
+
+        // ============================================================
+        // إنشاء QR Code
+        // ============================================================
+        function generateQRCode() {
+            const overlay = document.getElementById('qrOverlay');
+            const qrContainer = document.getElementById('qrcode');
+            const qrUrlText = document.getElementById('qrUrlText');
+
+            const currentUrl = window.location.href;
+            qrContainer.innerHTML = '';
+
+            new QRCode(qrContainer, {
+                text: currentUrl,
+                width: 220,
+                height: 220,
+                colorDark: "#1a1a2e",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            qrUrlText.textContent = `🔗 ${currentUrl}`;
+            overlay.classList.add('active');
+        }
+
+        function closeQRCode() {
+            document.getElementById('qrOverlay').classList.remove('active');
+        }
+
+        // ============================================================
+        // ربط الأحداث
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            showAdminPanel(false);
+
+            const nameInput = document.getElementById('userName');
+            const checkInBtn = document.getElementById('checkInBtn');
+            const checkOutBtn = document.getElementById('checkOutBtn');
+            const sendEmployeeBtn = document.getElementById('sendEmployeeBtn');
+            const adminToggleBtn = document.getElementById('adminToggleBtn');
+            const adminLoginBtn = document.getElementById('adminLoginBtn');
+            const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+            const clearAllBtn = document.getElementById('clearAllBtn');
+            const sendReportBtn = document.getElementById('sendReportBtn');
+            const exportExcelBtn = document.getElementById('exportExcelBtn');
+            const adminPasswordInput = document.getElementById('adminPassword');
+            const qrBtn = document.getElementById('qrBtn');
+            const closeQrBtn = document.getElementById('closeQrBtn');
+            const qrOverlay = document.getElementById('qrOverlay');
+
+            // ✅ أزرار الموظف
+            checkInBtn.addEventListener('click', () => {
+                const name = nameInput.value.trim();
+                if (!name) {
+                    showStatus('⚠️ يرجى كتابة اسم المستخدم.', 'error');
+                    return;
+                }
+                const success = addUser(name);
+                if (success) {
+                    nameInput.value = '';
+                    nameInput.focus();
+                }
+            });
+
+            checkOutBtn.addEventListener('click', () => {
+                const name = nameInput.value.trim();
+                if (!name) {
+                    showStatus('⚠️ يرجى كتابة اسم المستخدم.', 'error');
+                    return;
+                }
+                const success = checkOutUser(name);
+                if (success) {
+                    nameInput.value = '';
+                    nameInput.focus();
+                }
+            });
+
+            // ✅ زر إرسال الموظف - هذا هو الزر المطلوب
+            sendEmployeeBtn.addEventListener('click', sendEmployeeReport);
+
+            // أزرار QR Code
+            qrBtn.addEventListener('click', generateQRCode);
+            closeQrBtn.addEventListener('click', closeQRCode);
+            qrOverlay.addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) {
+                    closeQRCode();
+                }
+            });
+
+            // أزرار المشرف
+            adminToggleBtn.addEventListener('click', () => {
+                if (isAdmin) {
+                    adminLogout();
+                } else {
+                    openAdminLogin();
+                }
+            });
+
+            adminLoginBtn.addEventListener('click', attemptAdminLogin);
+            adminPasswordInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    attemptAdminLogin();
+                }
+            });
+
+            adminLogoutBtn.addEventListener('click', adminLogout);
+
+            document.getElementById('adminLoginOverlay').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) {
+                    closeAdminLogin();
+                }
+            });
+
+            clearAllBtn.addEventListener('click', () => {
+                if (isAdmin) clearAll();
+            });
+
+            sendReportBtn.addEventListener('click', () => {
+                if (isAdmin) sendReportToTelegram();
+            });
+
+            exportExcelBtn.addEventListener('click', () => {
+                if (isAdmin) exportToExcel();
+            });
+
+            nameInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkInBtn.click();
+                }
+            });
+        });
+
+        // ============================================================
+        // عرض معلومات البوت في Console للمساعدة في التصحيح
+        // ============================================================
+        console.log('========================================');
+        console.log('🤖 @MrMhamedNabil_bot');
+        console.log('📌 Token:', '8852392759:AAEcQgYMRZEpEr_zDJCb5Zs700SHQBaMCB8');
+        console.log('📌 Chat ID:', '1053037943');
+        console.log('========================================');
+        console.log('✅ اضغط على "📤 إرسال" لإرسال تقرير الموظف');
+        console.log('✅ اضغط على "✅ تسجيل دخول" لإرسال إشعار فوري');
+        console.log('✅ اضغط على "🚪 انصراف" لإرسال إشعار فوري');
+        console.log('========================================');
+    </script>
+</body>
+</html>
